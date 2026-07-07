@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>בַּבַּיִת וּבַחוּץ — מִשְׂחָק</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=David+Libre:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#CDE7EE; --sand:#E4C590; --sand-deep:#D2AC72;
+    --plaster:#EBDCB8; --plaster-shade:#D9C79C; --brick:#C6906A;
+    --stone:#C9BFA8; --stone-deep:#A99E85; --stone-dark:#8E8268;
+    --olive:#7A8B5A; --olive-deep:#5F7045; --trunk:#8A6B4F;
+    --interior:#6B5540; --interior-dark:#4A3A2C;
+    --ink:#2C3A4A; --paper:#FAF4E6;
+    --good:#4C8C5C; --bad:#C05A4A; --gold:#E8B84B;
+    --hebrew:"David Libre","SBL Hebrew","Ezra SIL","David","Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:var(--hebrew); color:var(--ink);
+    background:linear-gradient(#F6EEDB,#EFE2C4);
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding:14px;
+  }
+  header{width:100%;max-width:860px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  h1{font-size:1.9rem;font-weight:700}
+  .doves{display:flex;gap:3px;min-height:19px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:52%}
+  .doves svg{width:21px;height:18px;display:block;opacity:.28;transition:opacity .3s, transform .3s}
+  .doves svg.won{opacity:1;transform:scale(1.18)}
+  .hbtn{
+    font-family:var(--hebrew);font-size:1.05rem;border:2px solid var(--ink);
+    background:var(--paper);border-radius:10px;padding:4px 14px;cursor:pointer;
+  }
+  .hbtn:focus-visible,.answer:focus-visible,.chapter:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  #help{
+    display:none;width:100%;max-width:860px;background:var(--paper);
+    border:2px solid var(--sand-deep);border-radius:12px;padding:12px 18px;margin-bottom:10px;
+    font-size:1.15rem;line-height:1.9;
+  }
+  #help.open{display:block}
+  #help b{font-size:1.3rem}
+  #help small{font-family:Georgia,serif;color:#6b6252}
+
+  #menu{width:100%;max-width:860px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:620px){#menu{grid-template-columns:1fr}}
+  .chapter{
+    background:var(--paper);border:2px solid var(--sand-deep);border-radius:18px;
+    padding:0;cursor:pointer;overflow:hidden;text-align:center;
+    font-family:var(--hebrew);color:var(--ink);
+    box-shadow:0 3px 12px rgba(60,45,20,.12);transition:transform .15s, box-shadow .15s;
+  }
+  .chapter:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(60,45,20,.2)}
+  .chapter svg{display:block;width:100%;height:auto}
+  .chapter .cap{padding:12px 10px 16px}
+  .chapter .cap b{display:block;font-size:1.7rem}
+  .chapter .cap span{font-size:1.2rem;color:#6b6252}
+
+  #game{display:none;width:100%;max-width:860px}
+  .stage{background:var(--paper);border-radius:16px;
+    box-shadow:0 3px 14px rgba(60,45,20,.14); overflow:hidden}
+  svg#scene{display:block;width:100%;height:auto}
+  .zone{fill:transparent;stroke:transparent;cursor:default}
+  .zone.live{cursor:pointer;stroke:var(--gold);stroke-width:2.5;stroke-dasharray:7 7;opacity:.85}
+  .zone.live:hover,.zone.live:focus{fill:rgba(232,184,75,.18)}
+  @media (prefers-reduced-motion:no-preference){
+    .zone.live{animation:march 1.6s linear infinite}
+    @keyframes march{to{stroke-dashoffset:-28}}
+    .pulse{animation:pulse 1.4s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:.9}50%{opacity:.35}}
+    .snore{animation:snore 2.4s ease-in-out infinite}
+    @keyframes snore{0%,100%{opacity:.15;transform:translateY(0)}50%{opacity:.85;transform:translateY(-5px)}}
+    .shake{animation:shake .4s}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+    .hop{animation:hop .5s}
+    @keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-14px)}100%{transform:translateY(0)}}
+    .walker{animation:walkout 4s linear infinite}
+    @keyframes walkout{
+      0%{transform:translate(0,0);opacity:0}
+      6%{opacity:1}
+      82%{transform:translate(var(--tx),var(--ty));opacity:1}
+      90%{transform:translate(var(--tx),var(--ty));opacity:0}
+      100%{transform:translate(var(--tx),var(--ty));opacity:0}
+    }
+    .bob{animation:bob .36s ease-in-out infinite alternate}
+    @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3.5px)}}
+    .tailwag{transform-origin:0px 0px;animation:wag 1s ease-in-out infinite}
+    @keyframes wag{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg)}}
+  }
+  #prompt{text-align:center;font-size:1.75rem;font-weight:500;padding:14px 16px 4px;min-height:3.2rem}
+  #feedback{text-align:center;font-size:1.35rem;min-height:2.2rem;padding:2px 0 6px;font-weight:700}
+  #feedback.good{color:var(--good)} #feedback.bad{color:var(--bad)}
+  #tilebar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:8px 18px 22px;width:100%}
+  .tile{
+    font-family:var(--hebrew);font-size:1.45rem;padding:8px 20px;border-radius:12px;
+    border:2px solid var(--sand-deep);background:#fff;cursor:grab;user-select:none;
+    -webkit-user-select:none;touch-action:none;
+  }
+  .tile.dragging{opacity:.35}
+  .tile.wrong{background:#F6E4E0;border-color:var(--bad);color:var(--bad);opacity:.55;cursor:default}
+  .tile.placed{visibility:hidden}
+  .ctile{padding:5px 10px}
+  .ctile svg{width:58px;height:58px;display:block;pointer-events:none}
+  .zone.over{fill:rgba(232,184,75,.32) !important}
+  #dragGhost.charGhost{background:rgba(251,243,223,.92);padding:5px 10px}
+  #dragGhost svg{width:64px;height:64px;display:block;pointer-events:none}
+  .slot{
+    display:inline-block;min-width:130px;border-bottom:3px dashed var(--sand-deep);
+    text-align:center;padding:0 10px;vertical-align:bottom;min-height:1.25em;
+  }
+  .slot.over{background:rgba(232,184,75,.25);border-bottom-color:var(--gold)}
+  .slot.filled{border-bottom-style:solid;border-bottom-color:var(--good);color:var(--good)}
+  .qline{font-size:1.2rem;color:#6b6252;margin-bottom:2px}
+  #dragGhost{
+    position:fixed;pointer-events:none;z-index:99;font-family:var(--hebrew);font-size:1.45rem;
+    padding:8px 20px;border-radius:12px;border:2px solid var(--gold);background:#FBF3DF;
+    transform:translate(-50%,-50%);box-shadow:0 4px 12px rgba(60,45,20,.3);
+  }
+
+  #overlay{position:fixed;inset:0;background:rgba(44,58,74,.55);display:none;
+    align-items:center;justify-content:center;padding:20px}
+  #overlay.open{display:flex}
+  #endCard{background:var(--paper);border-radius:20px;padding:36px 46px;text-align:center;max-width:440px}
+  #endCard h2{font-size:2.4rem;margin-bottom:10px}
+  #endCard p{font-size:1.4rem;margin-bottom:22px}
+  #endCard button{
+    font-family:var(--hebrew);font-size:1.35rem;border:none;border-radius:12px;
+    padding:10px 28px;cursor:pointer;margin:0 6px;
+  }
+  #again{background:var(--olive);color:#fff}
+  #again:hover{background:var(--olive-deep)}
+  #toMenu{background:var(--paper);border:2px solid var(--ink) !important;color:var(--ink)}
+  footer{font-size:.85rem;color:#8a7d64;margin-top:10px;font-family:Georgia,serif}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>בַּבַּיִת וּבַחוּץ</h1>
+  <div class="doves" id="doves" aria-label="נִקּוּד"></div>
+  <div style="display:flex;gap:8px">
+    <button id="menuBtn" class="hbtn" style="display:none">תַּפְרִיט</button>
+    <button id="helpBtn" class="hbtn" aria-expanded="false">מִלִּים ?</button>
+  </div>
+</header>
+
+<div id="help">
+  <b>מִמַּ֫עַל לְ־</b> above <small>(above the house = מִמַּעַל לַבַּיִת)</small><br>
+  <b>מִתַּ֫חַת לְ־</b> below, under <small>(under the tree = מִתַּחַת לָעֵץ)</small><br>
+  <b>חוּץ</b> the outside, the street <small>(noun)</small><br>
+  <b>מִחוּץ לְ־</b> outside of <small>(outside the city = מִחוּץ לָעִיר)</small><br>
+  <b>בַּחוּץ</b> outside, in the open <small>(where? — static)</small><br>
+  <b>הַח֫וּצָה</b> to the outside, out! <small>(whither? — motion)</small>
+</div>
+
+<!-- ================= MENU ================= -->
+<div id="menu">
+  <button class="chapter" data-scene="1">
+    <svg viewBox="0 0 400 200">
+      <defs><linearGradient id="mSky1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#9FCFE0"/><stop offset="1" stop-color="#EFE4C8"/>
+      </linearGradient></defs>
+      <rect width="400" height="160" fill="url(#mSky1)"/><rect y="160" width="400" height="40" fill="#E4C590"/>
+      <circle cx="46" cy="40" r="18" fill="#F2C14E"/><circle cx="46" cy="40" r="26" fill="#F2C14E" opacity=".25"/>
+      <ellipse cx="290" cy="164" rx="90" ry="6" fill="#B08F5D" opacity=".35"/>
+      <rect x="220" y="80" width="140" height="82" fill="#EBDCB8" stroke="#D9C79C" stroke-width="2"/>
+      <rect x="214" y="72" width="152" height="11" rx="2" fill="#C6906A"/>
+      <rect x="228" y="88" width="48" height="74" fill="#6B5540"/>
+      <rect x="228" y="150" width="48" height="12" fill="#8a6f52"/>
+      <path d="M 306 162 L 306 108 Q 324 96 342 108 L 342 162 Z" fill="#4A3A2C"/>
+      <ellipse cx="100" cy="78" rx="46" ry="30" fill="#7A8B5A"/>
+      <ellipse cx="100" cy="66" rx="30" ry="18" fill="#8B9C68"/>
+      <path d="M 100 160 L 96 104 L 106 104 L 104 160 Z" fill="#8A6B4F"/>
+      <ellipse cx="100" cy="164" rx="42" ry="5" fill="#B08F5D" opacity=".4"/>
+    </svg>
+    <div class="cap"><b>פֶּרֶק א</b><span>הַבַּיִת וְהָעֵץ</span></div>
+  </button>
+  <button class="chapter" data-scene="2">
+    <svg viewBox="0 0 400 200">
+      <defs><linearGradient id="mSky2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#9FCFE0"/><stop offset="1" stop-color="#EFE4C8"/>
+      </linearGradient></defs>
+      <rect width="400" height="160" fill="url(#mSky2)"/><rect y="160" width="400" height="40" fill="#E4C590"/>
+      <circle cx="40" cy="38" r="17" fill="#F2C14E"/>
+      <rect x="290" y="160" width="110" height="40" fill="#D9C9A3"/>
+      <path d="M 288 76 C 330 84 364 96 400 108 L 400 124 C 364 110 330 102 288 100 Z" fill="none"/>
+      <rect x="288" y="88" width="112" height="72" fill="#C7BCA1" stroke="#A99E85"/>
+      <rect x="294" y="80" width="10" height="9" fill="#A99E85"/><rect x="318" y="80" width="10" height="9" fill="#A99E85"/>
+      <rect x="342" y="80" width="10" height="9" fill="#A99E85"/><rect x="366" y="80" width="10" height="9" fill="#A99E85"/>
+      <rect x="388" y="80" width="10" height="9" fill="#A99E85"/>
+      <rect x="185" y="70" width="105" height="130" fill="#C9BFA8" stroke="#A99E85" stroke-width="2"/>
+      <rect x="205" y="42" width="70" height="32" fill="#C9BFA8" stroke="#A99E85" stroke-width="2"/>
+      <rect x="206" y="34" width="12" height="10" fill="#A99E85"/><rect x="228" y="34" width="12" height="10" fill="#A99E85"/>
+      <rect x="250" y="34" width="12" height="10" fill="#A99E85"/>
+      <rect x="188" y="60" width="10" height="10" fill="#A99E85"/><rect x="282" y="60" width="10" height="10" fill="#A99E85"/>
+      <path d="M 214 162 L 214 116 Q 240 98 266 116 L 266 162 Z" fill="#4A3A2C"/>
+      <rect x="306" y="104" width="46" height="56" fill="#EBDCB8" stroke="#D9C79C"/>
+      <rect x="360" y="120" width="36" height="40" fill="#EBDCB8" stroke="#D9C79C"/>
+      <ellipse cx="86" cy="88" rx="40" ry="27" fill="#7A8B5A"/>
+      <path d="M 86 160 L 82 112 L 92 112 L 90 160 Z" fill="#8A6B4F"/>
+      <ellipse cx="86" cy="164" rx="38" ry="5" fill="#B08F5D" opacity=".4"/>
+    </svg>
+    <div class="cap"><b>פֶּרֶק ב</b><span>הָעִיר וְהַשַּׁעַר</span></div>
+  </button>
+</div>
+
+<!-- ================= GAME ================= -->
+<div id="game">
+<div class="stage">
+  <svg id="scene" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img">
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#96CBDF"/>
+        <stop offset=".62" stop-color="#D6EBEF"/>
+        <stop offset="1" stop-color="#F2E8CC"/>
+      </linearGradient>
+      <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#EBCB97"/>
+        <stop offset="1" stop-color="#D3AA6F"/>
+      </linearGradient>
+      <linearGradient id="plasterGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#F1E4C4"/>
+        <stop offset="1" stop-color="#DECCA2"/>
+      </linearGradient>
+      <linearGradient id="stoneGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#D4CAB4"/>
+        <stop offset="1" stop-color="#B4A98E"/>
+      </linearGradient>
+      <radialGradient id="sunGlow">
+        <stop offset="0" stop-color="#F6D06A"/><stop offset=".55" stop-color="#F2C14E"/>
+        <stop offset="1" stop-color="#F2C14E" stop-opacity="0"/>
+      </radialGradient>
+      <!-- flagstone paving pattern -->
+      <pattern id="flag" width="56" height="40" patternUnits="userSpaceOnUse">
+        <rect width="56" height="40" fill="#B9A987"/>
+        <rect x="1.5" y="1.5" width="25" height="17" rx="4" fill="#D3C4A0"/>
+        <rect x="29.5" y="1.5" width="25" height="17" rx="4" fill="#C8B893"/>
+        <rect x="-12.5" y="21.5" width="25" height="17" rx="4" fill="#C8B893"/>
+        <rect x="15.5" y="21.5" width="25" height="17" rx="4" fill="#D6C8A6"/>
+        <rect x="43.5" y="21.5" width="25" height="17" rx="4" fill="#CDBd98"/>
+      </pattern>
+      <!-- wall masonry pattern -->
+      <pattern id="masonry" width="48" height="26" patternUnits="userSpaceOnUse">
+        <rect width="48" height="26" fill="#B7AC91"/>
+        <rect x="1" y="1" width="21" height="11" rx="2" fill="#CCC1A8"/>
+        <rect x="24" y="1" width="23" height="11" rx="2" fill="#C3B79C"/>
+        <rect x="-11" y="14" width="21" height="11" rx="2" fill="#C6BAA0"/>
+        <rect x="12" y="14" width="22" height="11" rx="2" fill="#CFC4AB"/>
+        <rect x="36" y="14" width="22" height="11" rx="2" fill="#C1B599"/>
+      </pattern>
+
+      <g id="dove">
+        <ellipse cx="0" cy="0" rx="16" ry="10" fill="#fff" stroke="#B9B4A6" stroke-width="1.5"/>
+        <path d="M -4 -3 Q -14 -16 2 -10 Q -4 -6 -4 -3" fill="#EDE9DD" stroke="#B9B4A6" stroke-width="1.2"/>
+        <circle cx="13" cy="-6" r="5.5" fill="#fff" stroke="#B9B4A6" stroke-width="1.5"/>
+        <circle cx="15" cy="-7" r="1.1" fill="#2C3A4A"/>
+        <path d="M 18 -6 L 24 -4.5 L 18 -3 Z" fill="#E8B84B"/>
+        <path d="M -14 -1 L -24 4 L -13 4 Z" fill="#EDE9DD" stroke="#B9B4A6" stroke-width="1.2"/>
+      </g>
+      <g id="goat">
+        <ellipse cx="0" cy="0" rx="22" ry="13" fill="#C9BBA4" stroke="#8F8168" stroke-width="1.5"/>
+        <rect x="-16" y="9" width="4" height="14" fill="#8F8168"/><rect x="12" y="9" width="4" height="14" fill="#8F8168"/>
+        <rect x="-8" y="10" width="4" height="13" fill="#A8987D"/><rect x="5" y="10" width="4" height="13" fill="#A8987D"/>
+        <circle cx="22" cy="-10" r="8" fill="#C9BBA4" stroke="#8F8168" stroke-width="1.5"/>
+        <circle cx="25" cy="-12" r="1.2" fill="#2C3A4A"/>
+        <path d="M 18 -16 Q 14 -26 20 -24" fill="none" stroke="#8F8168" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M 24 -17 Q 22 -27 28 -25" fill="none" stroke="#8F8168" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M 24 -3 L 23 4" stroke="#8F8168" stroke-width="2" stroke-linecap="round"/>
+        <path d="M -21 -4 Q -27 -2 -24 4" fill="none" stroke="#8F8168" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <g id="boy">
+        <circle cx="0" cy="-26" r="9" fill="#D9A57C"/>
+        <path d="M -9 -30 Q 0 -40 9 -30 L 9 -27 L -9 -27 Z" fill="#5A4632"/>
+        <circle cx="-3" cy="-27" r="1.1" fill="#2C3A4A"/><circle cx="3" cy="-27" r="1.1" fill="#2C3A4A"/>
+        <path d="M -2 -22 Q 0 -21 2 -22" fill="none" stroke="#8a5a3a" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M -10 -16 L 10 -16 L 13 12 L -13 12 Z" fill="#A34E3F"/>
+        <path d="M -13 12 L 13 12" stroke="#7d3a2e" stroke-width="2"/>
+        <path d="M -10 -14 L -17 0" stroke="#D9A57C" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 10 -14 L 17 0" stroke="#D9A57C" stroke-width="4" stroke-linecap="round"/>
+        <path d="M -5 12 L -5 24" stroke="#D9A57C" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M 5 12 L 5 24" stroke="#D9A57C" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+      <g id="man">
+        <circle cx="0" cy="-34" r="10" fill="#C89168"/>
+        <path d="M -10 -38 Q 0 -49 10 -38 L 10 -34 L -10 -34 Z" fill="#EFE7D3"/>
+        <path d="M 10 -38 L 12 -22 L 6 -24 Z" fill="#EFE7D3"/>
+        <circle cx="-3.5" cy="-31" r="1.2" fill="#2C3A4A"/><circle cx="3.5" cy="-31" r="1.2" fill="#2C3A4A"/>
+        <path d="M -6 -29 Q 0 -22 6 -29 L 5 -24 Q 0 -19 -5 -24 Z" fill="#7d715c"/>
+        <path d="M -11 -22 L 11 -22 L 15 18 L -15 18 Z" fill="#5B6B8C"/>
+        <path d="M -15 18 L 15 18" stroke="#44506a" stroke-width="2.5"/>
+        <path d="M -11 -20 L -19 -2" stroke="#C89168" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M 11 -20 L 19 -6" stroke="#C89168" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="20" y1="-30" x2="20" y2="26" stroke="#8A6B4F" stroke-width="4" stroke-linecap="round"/>
+        <path d="M -6 18 L -6 28" stroke="#C89168" stroke-width="5" stroke-linecap="round"/>
+        <path d="M 6 18 L 6 28" stroke="#C89168" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <g id="cow">
+        <ellipse cx="0" cy="0" rx="28" ry="16" fill="#EDE3D0" stroke="#9c7a56" stroke-width="1.5"/>
+        <path d="M -14 -12 q 10 -6 20 2 q -4 10 -16 8 q -8 -2 -4 -10 z" fill="#A9764F"/>
+        <path d="M 2 8 q 8 -4 14 2 q -2 8 -10 6 q -8 -2 -4 -8 z" fill="#A9764F"/>
+        <rect x="-22" y="12" width="5" height="13" fill="#9c7a56"/>
+        <rect x="-11" y="13" width="5" height="12" fill="#b08f6a"/>
+        <rect x="8" y="13" width="5" height="12" fill="#b08f6a"/>
+        <rect x="18" y="12" width="5" height="13" fill="#9c7a56"/>
+        <ellipse cx="-2" cy="14" rx="6" ry="4" fill="#E8B7A6"/>
+        <circle cx="28" cy="-13" r="9.5" fill="#EDE3D0" stroke="#9c7a56" stroke-width="1.5"/>
+        <ellipse cx="33" cy="-9" rx="6" ry="4.5" fill="#E8C9B4" stroke="#9c7a56" stroke-width="1"/>
+        <circle cx="31.5" cy="-9.5" r=".8" fill="#5f4630"/><circle cx="35" cy="-8.5" r=".8" fill="#5f4630"/>
+        <circle cx="27" cy="-16" r="1.2" fill="#2C3A4A"/>
+        <path d="M 22 -20 Q 19 -27 24 -26" fill="none" stroke="#9c7a56" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M 30 -21 Q 29 -28 34 -26" fill="none" stroke="#9c7a56" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M -27 -6 q -8 6 -5 18" fill="none" stroke="#9c7a56" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="-31.5" cy="13" r="2.6" fill="#7a5c3f"/>
+      </g>
+      <g id="women">
+        <path d="M 4 -20 L 20 -20 L 24 22 L 0 22 Z" fill="#96603F"/>
+        <path d="M 0 22 L 24 22" stroke="#744a2f" stroke-width="2"/>
+        <path d="M 20 -18 L 17 -35" stroke="#D9A57C" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="12" cy="-28" r="8" fill="#D9A57C"/>
+        <path d="M 3 -30 Q 12 -41 21 -30 L 21 -24 Q 18 -28 15 -29 L 9 -29 Q 6 -28 3 -24 Z" fill="#7E93A8"/>
+        <circle cx="9.5" cy="-28.5" r="1" fill="#2C3A4A"/><circle cx="14.5" cy="-28.5" r="1" fill="#2C3A4A"/>
+        <path d="M 10 -24.5 q 2 1.5 4 0" stroke="#8a5a3a" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+        <path d="M 8 -37 q -3 -3 -3 -7 q 0 -6 7 -6 q 7 0 7 6 q 0 4 -3 7 z" fill="#B0714B" stroke="#8a5537" stroke-width="1.2"/>
+        <rect x="9.5" y="-52.5" width="5" height="3.5" rx="1" fill="#8a5537"/>
+        <path d="M -20 -20 L -4 -20 L 0 22 L -24 22 Z" fill="#7C6790"/>
+        <path d="M -24 22 L 0 22" stroke="#5e4d70" stroke-width="2"/>
+        <circle cx="-12" cy="-28" r="8" fill="#C89168"/>
+        <path d="M -21 -30 Q -12 -41 -3 -30 L -3 -24 Q -6 -28 -9 -29 L -15 -29 Q -18 -28 -21 -24 Z" fill="#A34E3F"/>
+        <circle cx="-14.5" cy="-28.5" r="1" fill="#2C3A4A"/><circle cx="-9.5" cy="-28.5" r="1" fill="#2C3A4A"/>
+        <path d="M -14 -24.5 q 2 1.5 4 0" stroke="#8a5a3a" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+        <path d="M -20 -18 L -26 -6" stroke="#C89168" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <g id="angel">
+        <circle cx="0" cy="-14" r="26" fill="#F2C14E" opacity=".16"/>
+        <path d="M -8 -18 Q -34 -32 -31 -5 Q -20 -1 -8 -8 Z" fill="#FBF8EE" stroke="#C9CFD8" stroke-width="1.4"/>
+        <path d="M 8 -18 Q 34 -32 31 -5 Q 20 -1 8 -8 Z" fill="#FBF8EE" stroke="#C9CFD8" stroke-width="1.4"/>
+        <path d="M -9 -16 L 9 -16 L 13 18 L -13 18 Z" fill="#F7F3E7" stroke="#DDD5BC" stroke-width="1.4"/>
+        <path d="M -13 18 L 13 18" stroke="#C9BFA0" stroke-width="2"/>
+        <circle cx="0" cy="-25" r="8.5" fill="#E5B58B"/>
+        <path d="M -8.5 -28 Q 0 -38 8.5 -28 L 8.5 -25 Q 0 -30 -8.5 -25 Z" fill="#6B5540"/>
+        <circle cx="-3" cy="-26" r="1.1" fill="#2C3A4A"/><circle cx="3" cy="-26" r="1.1" fill="#2C3A4A"/>
+        <path d="M -2 -21.5 q 2 1.5 4 0" stroke="#a5754b" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+        <path d="M -9 -14 L -15 -2" stroke="#E5B58B" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M 9 -14 L 15 -2" stroke="#E5B58B" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <g id="warrior">
+        <line x1="19" y1="-38" x2="19" y2="26" stroke="#7a5c3f" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M 16 -37 L 19 -49 L 22 -37 Z" fill="#8E8268"/>
+        <circle cx="0" cy="-30" r="9" fill="#C89168"/>
+        <path d="M -9.5 -32 Q 0 -44 9.5 -32 L 9.5 -29 L -9.5 -29 Z" fill="#C98A3B" stroke="#8a5322" stroke-width="1"/>
+        <circle cx="-3.2" cy="-29" r="1.1" fill="#2C3A4A"/><circle cx="3.2" cy="-29" r="1.1" fill="#2C3A4A"/>
+        <path d="M -5 -24 Q 0 -19 5 -24 L 4 -20 Q 0 -16 -4 -20 Z" fill="#5f4630"/>
+        <path d="M -10 -20 L 10 -20 L 13 8 L -13 8 Z" fill="#8B4A3A"/>
+        <path d="M -13 8 L 13 8" stroke="#6b3527" stroke-width="2"/>
+        <path d="M -10 -6 L 10 -6" stroke="#C98A3B" stroke-width="3"/>
+        <path d="M 10 -18 L 18 -8" stroke="#C89168" stroke-width="4" stroke-linecap="round"/>
+        <path d="M -10 -18 L -16 -8" stroke="#C89168" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="-18" cy="-4" r="10" fill="#A9764F" stroke="#5f3d22" stroke-width="2"/>
+        <circle cx="-18" cy="-4" r="3" fill="#C98A3B"/>
+        <path d="M -5 8 L -5 22" stroke="#C89168" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M 5 8 L 5 22" stroke="#C89168" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+    </defs>
+
+    <!-- shared sky, hills, ground -->
+    <rect x="0" y="0" width="800" height="390" fill="url(#skyGrad)"/>
+    <circle cx="70" cy="66" r="52" fill="url(#sunGlow)"/>
+    <circle cx="70" cy="66" r="28" fill="#F4C85A"/>
+    <ellipse cx="330" cy="64" rx="48" ry="13" fill="#fff" opacity=".85"/>
+    <ellipse cx="372" cy="74" rx="34" ry="10" fill="#fff" opacity=".7"/>
+    <ellipse cx="620" cy="46" rx="40" ry="11" fill="#fff" opacity=".6"/>
+    <path d="M 250 96 q 5 -5 10 0 q 5 -5 10 0" fill="none" stroke="#7d90a0" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M 285 84 q 4 -4 8 0 q 4 -4 8 0" fill="none" stroke="#7d90a0" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- distant hills -->
+    <path d="M 0 366 Q 180 316 380 360 Q 560 322 800 358 L 800 385 L 0 385 Z" fill="#C4B88C" opacity=".55"/>
+    <path d="M 0 376 Q 260 340 520 372 Q 680 352 800 372 L 800 385 L 0 385 Z" fill="#B4A87C" opacity=".5"/>
+    <rect x="0" y="380" width="800" height="120" fill="url(#groundGrad)"/>
+    <path d="M0 380 Q 400 368 800 380 L 800 392 Q 400 380 0 392 Z" fill="var(--sand-deep)" opacity=".45"/>
+
+    <!-- ============ SCENE 1 : house with cutaway ============ -->
+    <g id="scene1">
+      <!-- ground details -->
+      <ellipse cx="300" cy="440" rx="9" ry="4" fill="var(--sand-deep)"/>
+      <ellipse cx="360" cy="470" rx="12" ry="5" fill="var(--sand-deep)"/>
+      <ellipse cx="255" cy="475" rx="7" ry="3.5" fill="var(--sand-deep)"/>
+      <path d="M 250 460 q 4 -6 8 0 M 254 460 l 0 -8" stroke="#7A8B5A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M 388 478 q 4 -7 8 0 M 392 478 l 0 -9" stroke="#7A8B5A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <!-- water jar (moved clear of the wall where the goat stands) -->
+      <g transform="translate(-202 8)">
+      <ellipse cx="418" cy="454" rx="14" ry="4" fill="#00000022"/>
+      <path d="M 415 452 q -10 -4 -10 -14 q 0 -12 12 -12 q 12 0 12 12 q 0 10 -10 14 z" fill="#B0714B" stroke="#8a5537" stroke-width="1.5"/>
+      <path d="M 408 434 q 9 -5 18 0" stroke="#8a5537" stroke-width="1.2" fill="none"/>
+      <rect x="411" y="423" width="12" height="5" rx="2" fill="#8a5537"/>
+      </g>
+
+      <!-- shadows ON the ground (house & tree) -->
+      <ellipse cx="600" cy="392" rx="150" ry="9" fill="#8a6f48" opacity=".28"/>
+      <ellipse cx="148" cy="391" rx="80" ry="9" fill="#8a6f48" opacity=".3"/>
+
+      <!-- house body -->
+      <rect x="470" y="200" width="260" height="185" fill="url(#plasterGrad)" stroke="var(--plaster-shade)" stroke-width="2"/>
+      <path d="M 470 204 L 730 204" stroke="#c9b487" stroke-width="3" opacity=".6"/>
+      <!-- plaster cracks -->
+      <path d="M 700 300 q -6 12 2 22 q -5 8 1 16" fill="none" stroke="#c9b487" stroke-width="1.4"/>
+      <path d="M 596 232 q 6 8 -1 18" fill="none" stroke="#c9b487" stroke-width="1.3"/>
+
+      <!-- CUTAWAY interior room -->
+      <g>
+        <rect x="482" y="218" width="104" height="167" fill="var(--interior)"/>
+        <rect x="482" y="218" width="104" height="80" fill="#5d4936"/>
+        <!-- cut wall thickness (the "sliced" edge) -->
+        <rect x="474" y="210" width="9" height="181" fill="var(--brick)"/>
+        <rect x="474" y="210" width="120" height="9" fill="var(--brick)"/>
+        <rect x="586" y="210" width="9" height="181" fill="var(--brick)"/>
+        <g fill="#a9764f">
+          <rect x="475" y="228" width="7" height="12"/><rect x="475" y="258" width="7" height="12"/>
+          <rect x="475" y="288" width="7" height="12"/><rect x="475" y="318" width="7" height="12"/>
+          <rect x="475" y="348" width="7" height="12"/>
+          <rect x="587" y="240" width="7" height="12"/><rect x="587" y="272" width="7" height="12"/>
+          <rect x="587" y="304" width="7" height="12"/><rect x="587" y="336" width="7" height="12"/>
+        </g>
+        <!-- interior floor -->
+        <rect x="483" y="368" width="103" height="17" fill="#8a6f52"/>
+        <path d="M 483 372 L 586 372" stroke="#77603f" stroke-width="1.2"/>
+        <!-- striped sleeping mat -->
+        <rect x="490" y="356" width="46" height="12" rx="5" fill="#B0714B"/>
+        <path d="M 498 356 l 0 12 M 508 356 l 0 12 M 518 356 l 0 12 M 528 356 l 0 12" stroke="#8a5537" stroke-width="1.6"/>
+        <rect x="491" y="358" width="13" height="8" rx="4" fill="#E4C590"/>
+        <!-- shelf with jars -->
+        <rect x="488" y="264" width="62" height="5" fill="#8a6f52"/>
+        <path d="M 496 263 q -4 -2 -4 -7 q 0 -6 6 -6 q 6 0 6 6 q 0 5 -4 7 z" fill="#C98A3B"/>
+        <path d="M 516 263 q -4 -2 -4 -7 q 0 -6 6 -6 q 6 0 6 6 q 0 5 -4 7 z" fill="#B0714B"/>
+        <path d="M 536 263 q -3 -2 -3 -6 q 0 -5 5 -5 q 5 0 5 5 q 0 4 -3 6 z" fill="#a9764f"/>
+        <!-- oil lamp on a stand -->
+        <line x1="566" y1="368" x2="566" y2="330" stroke="#8a6f52" stroke-width="4"/>
+        <ellipse cx="566" cy="328" rx="10" ry="4.5" fill="#C98A3B"/>
+        <path d="M 566 320 q 3.5 -8 0 -12 q -3.5 4 0 12" fill="#F2C14E"/>
+        <circle cx="566" cy="316" r="9" fill="#F2C14E" opacity=".22"/>
+        <!-- HUMOR: mouse eyeing the shelf -->
+        <g>
+          <ellipse cx="548" cy="378" rx="6.5" ry="4.2" fill="#9c9285"/>
+          <circle cx="553.5" cy="376" r="3" fill="#9c9285"/>
+          <circle cx="553" cy="373.4" r="1.7" fill="#b8afa2"/>
+          <circle cx="555" cy="375.6" r=".7" fill="#2C3A4A"/>
+          <path d="M 541.5 378 q -6 2 -8 -3" fill="none" stroke="#9c9285" stroke-width="1.4" stroke-linecap="round"/>
+        </g>
+      </g>
+
+      <!-- flat roof + parapet -->
+      <rect x="462" y="186" width="276" height="18" rx="3" fill="var(--brick)"/>
+      <path d="M 462 200 L 738 200" stroke="#a9764f" stroke-width="2"/>
+      <rect x="472" y="176" width="14" height="12" fill="var(--brick)"/><rect x="500" y="176" width="14" height="12" fill="var(--brick)"/>
+      <rect x="528" y="176" width="14" height="12" fill="var(--brick)"/><rect x="658" y="176" width="14" height="12" fill="var(--brick)"/>
+      <rect x="686" y="176" width="14" height="12" fill="var(--brick)"/><rect x="714" y="176" width="14" height="12" fill="var(--brick)"/>
+      <!-- HUMOR: cat asleep on the parapet ledge -->
+      <g transform="translate(-88 -10)">
+        <ellipse cx="606" cy="181" rx="16" ry="7" fill="#D98E4A"/>
+        <circle cx="590" cy="178" r="6" fill="#D98E4A"/>
+        <path d="M 586 173.5 L 584.5 168.5 L 589 171 Z" fill="#D98E4A"/>
+        <path d="M 593.5 173 L 595.5 168 L 597.5 172 Z" fill="#D98E4A"/>
+        <path d="M 587 178.5 q 1.5 1.4 3 0" fill="none" stroke="#8a5322" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M 620 182 q 9 -1 8 -8" fill="none" stroke="#D98E4A" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 598 184 q 2 -3 5 -2 M 604 184 q 2 -3 5 -2" fill="none" stroke="#b06f31" stroke-width="1" stroke-linecap="round"/>
+      </g>
+
+      <!-- LADDER now leaning on the house wall -->
+      <g stroke="#7a5c3f" stroke-width="4" stroke-linecap="round">
+        <line x1="756" y1="386" x2="718" y2="197"/>
+        <line x1="776" y1="386" x2="738" y2="197"/>
+      </g>
+      <g stroke="#7a5c3f" stroke-width="3.2" stroke-linecap="round">
+        <line x1="749" y1="352" x2="769" y2="352"/>
+        <line x1="742" y1="316" x2="762" y2="316"/>
+        <line x1="735" y1="280" x2="755" y2="280"/>
+        <line x1="728" y1="244" x2="748" y2="244"/>
+        <line x1="721" y1="212" x2="741" y2="212"/>
+      </g>
+      <ellipse cx="768" cy="388" rx="16" ry="3.5" fill="#8a6f48" opacity=".3"/>
+
+      <!-- doorway with frame & step -->
+      <path d="M 598 385 L 598 272 Q 640 246 682 272 L 682 385 Z" fill="#c8a06d"/>
+      <path d="M 604 385 L 604 275 Q 640 252 676 275 L 676 385 Z" fill="var(--interior-dark)"/>
+      <path d="M 610 385 L 610 279 Q 640 259 670 279 L 670 385 Z" fill="var(--interior)"/>
+      <rect x="596" y="383" width="88" height="7" rx="2" fill="var(--stone-deep)"/>
+      <!-- HUMOR: sandals left at the door (one flipped over) -->
+      <g>
+        <ellipse cx="694" cy="394" rx="9" ry="4" fill="#8a5c37"/>
+        <path d="M 690 392 q 4 -3 8 0" stroke="#5f3d22" stroke-width="1.2" fill="none"/>
+        <ellipse cx="712" cy="397" rx="9" ry="4" fill="#a9764f" transform="rotate(-24 712 397)"/>
+      </g>
+      <!-- window -->
+      <rect x="690" y="234" width="30" height="30" rx="4" fill="var(--interior-dark)"/>
+      <line x1="690" y1="249" x2="720" y2="249" stroke="var(--plaster)" stroke-width="3"/>
+      <line x1="705" y1="234" x2="705" y2="264" stroke="var(--plaster)" stroke-width="3"/>
+
+      <!-- olive tree -->
+      <path d="M 150 385 Q 146 320 140 270 L 162 270 Q 158 320 158 385 Z" fill="var(--trunk)"/>
+      <path d="M 146 380 q 4 -40 -1 -70" stroke="#6f5439" stroke-width="2" fill="none"/>
+      <path d="M 148 300 Q 120 285 112 262" fill="none" stroke="var(--trunk)" stroke-width="8" stroke-linecap="round"/>
+      <path d="M 155 290 Q 185 275 196 258" fill="none" stroke="var(--trunk)" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="150" cy="210" rx="86" ry="58" fill="var(--olive)"/>
+      <ellipse cx="96" cy="238" rx="42" ry="30" fill="var(--olive-deep)" opacity=".8"/>
+      <ellipse cx="205" cy="235" rx="44" ry="30" fill="var(--olive-deep)" opacity=".7"/>
+      <ellipse cx="150" cy="180" rx="55" ry="34" fill="#8B9C68"/>
+      <g fill="#4d5a38">
+        <circle cx="120" cy="204" r="2.6"/><circle cx="168" cy="192" r="2.6"/><circle cx="188" cy="222" r="2.6"/>
+        <circle cx="140" cy="234" r="2.6"/><circle cx="104" cy="182" r="2.4"/><circle cx="152" cy="164" r="2.4"/>
+      </g>
+    </g>
+
+    <!-- ============ SCENE 2 : city wall & gate ============ -->
+    <g id="scene2" style="display:none">
+      <!-- the wall continues: a straight stretch running behind the city houses -->
+      <rect x="552" y="208" width="248" height="177" fill="#C7BCA1" stroke="#8E8268" stroke-width="1.5"/>
+      <path d="M 552 252 L 800 252 M 552 296 L 800 296 M 552 340 L 800 340" stroke="#8E8268" stroke-width="1.2" opacity=".45"/>
+      <g fill="#A99E85">
+        <rect x="560" y="196" width="16" height="14"/><rect x="596" y="196" width="16" height="14"/>
+        <rect x="632" y="196" width="16" height="14"/><rect x="668" y="196" width="16" height="14"/>
+        <rect x="704" y="196" width="16" height="14"/><rect x="740" y="196" width="16" height="14"/>
+        <rect x="776" y="196" width="16" height="14"/>
+      </g>
+
+      <!-- inside the city: flagstone paving -->
+      <rect x="552" y="385" width="248" height="115" fill="#B9A987"/>
+      <rect x="552" y="385" width="248" height="115" fill="url(#flag)"/>
+
+      <!-- city houses -->
+      <rect x="586" y="300" width="78" height="86" fill="#E3D3AC" stroke="var(--plaster-shade)" stroke-width="2"/>
+      <rect x="580" y="292" width="90" height="10" rx="2" fill="var(--brick)"/>
+      <path d="M 608 386 L 608 330 Q 626 318 644 330 L 644 386 Z" fill="var(--interior-dark)"/>
+      <rect x="686" y="272" width="104" height="114" fill="url(#plasterGrad)" stroke="var(--plaster-shade)" stroke-width="2"/>
+      <rect x="680" y="262" width="116" height="11" rx="2" fill="var(--brick)"/>
+      <rect x="682" y="252" width="12" height="11" fill="var(--brick)"/><rect x="706" y="252" width="12" height="11" fill="var(--brick)"/>
+      <rect x="762" y="252" width="12" height="11" fill="var(--brick)"/><rect x="784" y="252" width="12" height="11" fill="var(--brick)"/>
+      <rect x="704" y="296" width="26" height="26" rx="3" fill="var(--interior-dark)"/>
+      <line x1="704" y1="309" x2="730" y2="309" stroke="var(--plaster)" stroke-width="2.6"/>
+      <line x1="717" y1="296" x2="717" y2="322" stroke="var(--plaster)" stroke-width="2.6"/>
+      <path d="M 744 386 L 744 336 Q 762 324 780 336 L 780 386 Z" fill="var(--interior-dark)"/>
+
+      <!-- market stall on the paving -->
+      <g>
+        <line x1="700" y1="472" x2="700" y2="412" stroke="#8a6b4f" stroke-width="5"/>
+        <line x1="786" y1="472" x2="786" y2="412" stroke="#8a6b4f" stroke-width="5"/>
+        <path d="M 690 412 L 796 412 L 788 428 L 698 428 Z" fill="#A34E3F"/>
+        <path d="M 698 412 l 0 16 M 716 412 l 0 16 M 734 412 l 0 16 M 752 412 l 0 16 M 770 412 l 0 16" stroke="#EFE7D3" stroke-width="5"/>
+        <rect x="700" y="446" width="86" height="7" fill="#8a6b4f"/>
+        <line x1="708" y1="453" x2="708" y2="470" stroke="#77603f" stroke-width="4"/>
+        <line x1="778" y1="453" x2="778" y2="470" stroke="#77603f" stroke-width="4"/>
+        <g fill="#B33A2B" stroke="#7d2318" stroke-width="1">
+          <circle cx="714" cy="441" r="5.5"/><circle cx="726" cy="441" r="5.5"/><circle cx="720" cy="434" r="5.5"/>
+          <circle cx="748" cy="441" r="5.5"/><circle cx="760" cy="441" r="5.5"/><circle cx="754" cy="434" r="5.5"/>
+        </g>
+        <path d="M 718 429 l 2 -3 l 2 3 M 752 429 l 2 -3 l 2 3" stroke="#7d2318" stroke-width="1.2" fill="none"/>
+      </g>
+      <!-- HUMOR: dog making off with a pomegranate; two more rolled away -->
+      <g>
+        <circle cx="654" cy="462" r="5.2" fill="#B33A2B" stroke="#7d2318"/>
+        <circle cx="632" cy="474" r="5.2" fill="#B33A2B" stroke="#7d2318"/>
+        <g>
+          <ellipse cx="672" cy="452" rx="13" ry="8" fill="#C79A62"/>
+          <circle cx="660" cy="448" r="6" fill="#C79A62"/>
+          <path d="M 656 443 L 654 437 L 659 440 Z" fill="#a9764f"/>
+          <path d="M 663.5 442.5 L 665.5 437 L 667.5 441.5 Z" fill="#a9764f"/>
+          <circle cx="657.5" cy="447" r="1" fill="#2C3A4A"/>
+          <circle cx="653" cy="452" r="4.6" fill="#B33A2B" stroke="#7d2318"/>
+          <rect x="666" y="458" width="3.4" height="10" rx="1.6" fill="#a9764f"/>
+          <rect x="676" y="458" width="3.4" height="10" rx="1.6" fill="#a9764f"/>
+          <path class="tailwag" transform="translate(684 450)" d="M 0 0 q 9 -3 10 -11" fill="none" stroke="#C79A62" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      </g>
+
+      <!-- ========= THE CITY WALL: runs from the bottom of the frame up past the gate ========= -->
+      <rect x="368" y="170" width="192" height="330" fill="url(#masonry)" stroke="var(--stone-dark)" stroke-width="2"/>
+      <rect x="368" y="385" width="192" height="115" fill="#000" opacity=".07"/>
+      <path d="M 368 385 L 560 385" stroke="#8E8268" stroke-width="1.5" opacity=".6"/>
+      <!-- wall-top walkway & crenellations -->
+      <rect x="362" y="158" width="204" height="14" fill="var(--stone-deep)"/>
+      <rect x="368" y="146" width="16" height="14" fill="var(--stone-deep)"/>
+      <rect x="544" y="146" width="16" height="14" fill="var(--stone-deep)"/>
+      <!-- gate tower rising above the wall -->
+      <rect x="412" y="92" width="116" height="80" fill="url(#stoneGrad)" stroke="var(--stone-dark)" stroke-width="2"/>
+      <rect x="406" y="82" width="128" height="12" fill="var(--stone-deep)"/>
+      <rect x="412" y="70" width="15" height="14" fill="var(--stone-deep)"/>
+      <rect x="440" y="70" width="15" height="14" fill="var(--stone-deep)"/>
+      <rect x="468" y="70" width="15" height="14" fill="var(--stone-deep)"/>
+      <rect x="496" y="70" width="15" height="14" fill="var(--stone-deep)"/>
+      <rect x="513" y="70" width="15" height="14" fill="var(--stone-deep)"/>
+      <rect x="464" y="118" width="9" height="28" rx="4" fill="var(--interior-dark)"/>
+      <path d="M 412 122 L 528 122 M 412 148 L 528 148" stroke="var(--stone-dark)" stroke-width="1.4" opacity=".6"/>
+      <!-- HUMOR: the watchman... fast asleep on duty -->
+      <g>
+        <line x1="510" y1="46" x2="514" y2="82" stroke="#7a5c3f" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M 508 48 L 510 38 L 514 47 Z" fill="#8E8268"/>
+        <path d="M 486 82 q -2 -14 10 -14 q 11 0 10 14 z" fill="#5B6B8C"/>
+        <circle cx="490" cy="63" r="7" fill="#C89168"/>
+        <path d="M 483 60 Q 490 52 497 60 L 497 63 L 483 63 Z" fill="#EFE7D3"/>
+        <path d="M 486.5 64.5 q 1.5 1.2 3 0 M 491.5 64.5 q 1.5 1.2 3 0" fill="none" stroke="#2C3A4A" stroke-width="1.1" stroke-linecap="round"/>
+        <text class="snore" x="466" y="52" font-size="15" fill="#44506a" font-family="David Libre,serif">זְזְז...</text>
+      </g>
+      <!-- the gate -->
+      <path d="M 424 385 L 424 286 Q 470 244 516 286 L 516 385 Z" fill="#b3a887"/>
+      <path d="M 430 385 L 430 290 Q 470 252 510 290 L 510 385 Z" fill="var(--interior-dark)"/>
+      <path d="M 436 385 L 436 293 Q 470 259 504 293 L 504 385 Z" fill="#7d6a4f"/>
+      <!-- glimpse of paving through the gate -->
+      <rect x="436" y="364" width="68" height="21" fill="url(#flag)"/>
+      <!-- gate doors folded open -->
+      <rect x="404" y="288" width="17" height="97" fill="#6B4F33" stroke="#4A3A2C" stroke-width="1.5"/>
+      <path d="M 409 288 l 0 97 M 415 288 l 0 97" stroke="#4A3A2C" stroke-width="1.2"/>
+      <rect x="519" y="288" width="17" height="97" fill="#6B4F33" stroke="#4A3A2C" stroke-width="1.5"/>
+      <path d="M 524 288 l 0 97 M 530 288 l 0 97" stroke="#4A3A2C" stroke-width="1.2"/>
+      <circle cx="412" cy="336" r="2.4" fill="#C98A3B"/><circle cx="527" cy="336" r="2.4" fill="#C98A3B"/>
+
+      <!-- outside the city: countryside -->
+      <path d="M 150 500 Q 290 442 424 372 L 448 372 Q 316 452 224 500 Z" fill="var(--sand-deep)" opacity=".5"/>
+      <ellipse cx="298" cy="464" rx="10" ry="4.5" fill="var(--sand-deep)"/>
+      <ellipse cx="238" cy="442" rx="8" ry="3.5" fill="var(--sand-deep)"/>
+      <ellipse cx="352" cy="478" rx="12" ry="5" fill="var(--sand-deep)"/>
+      <ellipse cx="330" cy="472" rx="10" ry="6" fill="#b09468"/>
+      <path d="M 210 466 q 4 -7 8 0 M 214 466 l 0 -9" stroke="#7A8B5A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="356" cy="472" rx="13" ry="8" fill="var(--olive-deep)"/>
+      <ellipse cx="366" cy="469" rx="9" ry="6" fill="var(--olive)"/>
+      <!-- olive tree outside -->
+      <ellipse cx="124" cy="391" rx="72" ry="8.5" fill="#8a6f48" opacity=".3"/>
+      <path d="M 128 385 Q 124 322 118 276 L 140 276 Q 136 322 136 385 Z" fill="var(--trunk)"/>
+      <path d="M 126 380 q 3 -38 -1 -66" stroke="#6f5439" stroke-width="2" fill="none"/>
+      <ellipse cx="128" cy="216" rx="80" ry="54" fill="var(--olive)"/>
+      <ellipse cx="80" cy="242" rx="38" ry="27" fill="var(--olive-deep)" opacity=".8"/>
+      <ellipse cx="180" cy="240" rx="40" ry="27" fill="var(--olive-deep)" opacity=".7"/>
+      <ellipse cx="128" cy="188" rx="50" ry="31" fill="#8B9C68"/>
+      <g fill="#4d5a38">
+        <circle cx="100" cy="210" r="2.5"/><circle cx="148" cy="196" r="2.5"/><circle cx="166" cy="226" r="2.5"/>
+        <circle cx="118" cy="238" r="2.5"/><circle cx="132" cy="170" r="2.3"/>
+      </g>
+    </g>
+
+    <!-- motion arrow -->
+    <g id="arrowWrap" visibility="hidden"><g id="arrow">
+      <path d="M 0 0 L -65 0" stroke="var(--bad)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M -53 -16 L -77 0 L -53 16 Z" fill="var(--bad)"/>
+    </g></g>
+
+    <!-- highlight -->
+    <rect id="hilite" visibility="hidden" rx="14" fill="none" stroke="var(--gold)" stroke-width="5" class="pulse"/>
+
+    <!-- actor layer -->
+    <g id="actorLayer"></g>
+
+    <!-- zones : scene 1 -->
+    <g data-zones="1">
+      <rect class="zone" data-zone="above-house" x="470" y="52" width="268" height="118" rx="10"/>
+      <rect class="zone" data-zone="above-tree"  x="62"  y="34" width="180" height="98" rx="10"/>
+      <rect class="zone" data-zone="under-tree"  x="88"  y="284" width="128" height="96" rx="10"/>
+      <rect class="zone" data-zone="in-house"    x="474" y="204" width="252" height="178" rx="10"/>
+      <rect class="zone" data-zone="street"      x="240" y="394" width="190" height="94" rx="10"/>
+    </g>
+    <!-- zones : scene 2 -->
+    <g data-zones="2" style="display:none">
+      <rect class="zone" data-zone="above-wall" x="398" y="8"  width="146" height="56" rx="10"/>
+      <rect class="zone" data-zone="gate" x="428" y="262" width="88" height="120" rx="10"/>
+      <rect class="zone" data-zone="above-city" x="560" y="98" width="228" height="90" rx="10"/>
+      <rect class="zone" data-zone="above-tree" x="38"  y="30" width="176" height="96" rx="10"/>
+      <rect class="zone" data-zone="under-tree" x="62"  y="286" width="126" height="94" rx="10"/>
+      <rect class="zone" data-zone="in-city"    x="572" y="392" width="216" height="96" rx="10"/>
+      <rect class="zone" data-zone="street"     x="190" y="394" width="168" height="94" rx="10"/>
+    </g>
+  </svg>
+
+  <div id="prompt"></div>
+  <div id="feedback" aria-live="polite"></div>
+  <div id="tilebar"></div>
+</div>
+</div>
+
+<footer>בַּבַּיִת וּבַחוּץ · Biblical Hebrew locational prepositions</footer>
+
+<div id="overlay">
+  <div id="endCard">
+    <h2>כָּל הַכָּבוֹד!</h2>
+    <p id="endScore"></p>
+    <button id="again">שַׂחֵק שׁוּב</button>
+    <button id="toMenu">תַּפְרִיט</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const SCENES = {
+ "1": {
+  ariaLabel:"בית עם חדר פנימי, עץ ורחוב",
+  spots:{
+    "above-house":{x:600,y:110}, "above-tree":{x:150,y:84}, "on-roof":{x:610,y:168}, "on-tree":{x:150,y:118},
+    "under-tree":{x:150,y:352}, "in-house":{x:530,y:344},
+    "street":{x:330,y:430}, "doorway":{x:640,y:352}, "by-wall":{x:428,y:415}
+  },
+  arrowAt:{x:588,y:356,rot:-26},
+  walk:{dx:-165,dy:80},
+  hiliteAt:{x:14,y:392,w:410,h:96},
+  rounds:[
+   {type:"place", actor:"dove", zone:"above-house", bank:["dove","goat","boy","cow"],
+    text:"הַיּוֹנָה עָפָה מִמַּעַל לַבַּיִת."},
+   {type:"place", actor:"goat", zone:"under-tree", bank:["goat","cow","dove","boy"],
+    text:"הָעֵז עוֹמֶדֶת מִתַּחַת לָעֵץ."},
+   {type:"place", actor:"boy",  zone:"street", bank:["boy","women","goat","dove"],
+    text:"הַיֶּלֶד עוֹמֵד בַּחוּץ."},
+   {type:"place", actor:"angel", zone:"above-house", at:"on-roof", bank:["angel","dove","women","boy"],
+    text:"הַמַּלְאָךְ עוֹמֵד מִמַּעַל לַבַּיִת."},
+   {type:"place", actor:"boy", zone:"in-house", bank:["boy","goat","women","cow"],
+    text:"הַיֶּלֶד בַּבַּיִת."},
+   {type:"drag", actor:"boy", spot:"doorway", arrow:true,
+    pre:"הַיֶּלֶד יוֹצֵא", post:".", correct:"הַחוּצָה",
+    tiles:["הַחוּצָה","בַּחוּץ","הַחוּץ","מִחוּץ","בַּבַּיִת"]},
+   {type:"place", actor:"cow", zone:"above-tree", at:"on-tree", bank:["cow","goat","dove","boy"],
+    text:"הַפָּרָה עוֹמֶדֶת מִמַּעַל לָעֵץ."},
+   {type:"drag", actor:"goat", spot:"by-wall",
+    pre:"הָעֵז עוֹמֶדֶת", post:"לַבַּיִת.", correct:"מִחוּץ",
+    tiles:["מִחוּץ","בַּחוּץ","הַחוּצָה","מִתַּחַת","מִמַּעַל"]},
+   {type:"place", actor:"women", zone:"street", bank:["women","boy","goat","cow"],
+    text:"הַנָּשִׁים עוֹמְדוֹת בַּחוּץ."},
+   {type:"place", actor:"dove", zone:"above-tree", bank:["dove","angel","goat","cow"],
+    text:"הַיּוֹנָה עָפָה מִמַּעַל לָעֵץ."},
+   {type:"drag", actor:"women", spot:"doorway", arrow:true,
+    pre:"הַנָּשִׁים יוֹצְאוֹת", post:".", correct:"הַחוּצָה",
+    tiles:["הַחוּצָה","בַּחוּץ","הַחוּץ","מִחוּץ","מִמַּעַל"]},
+   {type:"drag", actor:"goat", spot:"doorway", arrow:true,
+    pre:"הָעֵז יוֹצֵאת", post:".", correct:"הַחוּצָה",
+    tiles:["הַחוּצָה","בַּחוּץ","מִחוּץ","מִתַּחַת","הַחוּץ"]}
+  ]
+ },
+ "2": {
+  ariaLabel:"עיר עם חומה רחבה ושער, ועץ מחוץ לעיר",
+  spots:{
+    "above-wall":{x:470,y:36}, "above-tree":{x:126,y:78}, "above-city":{x:672,y:146},
+    "under-tree":{x:126,y:352}, "in-city":{x:598,y:448}, "gate":{x:470,y:352},
+    "street":{x:274,y:434}, "gateway":{x:470,y:352}, "by-wall":{x:336,y:414}
+  },
+  arrowAt:{x:428,y:354,rot:-25},
+  walk:{dx:-150,dy:70},
+  hiliteAt:{x:10,y:390,w:344,h:98},
+  rounds:[
+   {type:"place", actor:"dove", zone:"above-wall", bank:["dove","angel","goat","cow"],
+    text:"הַיּוֹנָה עָפָה מִמַּעַל לַמִּגְדָּל."},
+   {type:"place", actor:"man",  zone:"in-city", bank:["man","warrior","women","boy"],
+    text:"הָאִישׁ בָּעִיר."},
+   {type:"place", actor:"cow", zone:"street", bank:["cow","goat","man","dove"],
+    text:"הַפָּרָה עוֹמֶדֶת בַּחוּץ."},
+   {type:"drag", actor:"goat", spot:"by-wall",
+    pre:"הָעֵז עוֹמֶדֶת", post:"לָעִיר.", correct:"מִחוּץ",
+    tiles:["מִחוּץ","בַּחוּץ","הַחוּצָה","מִתַּחַת","מִמַּעַל"]},
+   {type:"place", actor:"angel", zone:"above-city", bank:["angel","dove","man","warrior"],
+    text:"הַמַּלְאָךְ מִמַּעַל לָעִיר."},
+   {type:"place", actor:"women", zone:"under-tree", bank:["women","man","goat","cow"],
+    text:"הַנָּשִׁים עוֹמְדוֹת מִתַּחַת לָעֵץ."},
+   {type:"drag", q:"מַה זֶּה?", hilite:true, hiliteAt:{x:552,y:190,w:244,h:58},
+    pre:"זֹאת", post:".", correct:"הַחוֹמָה",
+    tiles:["הַחוֹמָה","הָעִיר","הַמִּגְדָּל","הַשַּׁעַר","הַבַּיִת"]},
+   {type:"place", actor:"goat", zone:"gate", bank:["goat","cow","dove","warrior"],
+    text:"הָעֵז עוֹמֶדֶת בַּשַּׁעַר."},
+   {type:"place", actor:"women", zone:"in-city", bank:["women","man","warrior","cow"],
+    text:"הַנָּשִׁים בָּעִיר."},
+   {type:"drag", actor:"warrior", spot:"gateway",
+    pre:"אִישׁ הַמִּלְחָמָה עוֹמֵד", post:".", correct:"בַּשַּׁעַר",
+    tiles:["בַּשַּׁעַר","בַּחוּץ","בָּעִיר","הַחוּצָה","מִחוּץ"]},
+   {type:"drag", q:"מַה זֶּה?", hilite:true,
+    pre:"זֶה", post:".", correct:"הַחוּץ",
+    tiles:["הַחוּץ","הָעִיר","הַחוֹמָה","הַשַּׁעַר","הַמִּגְדָּל"]},
+   {type:"drag", actor:"man", spot:"gateway", arrow:true,
+    pre:"הָאִישׁ יוֹצֵא", post:".", correct:"הַחוּצָה",
+    tiles:["הַחוּצָה","בַּחוּץ","הַחוּץ","מִחוּץ","בָּעִיר"]}
+  ]
+ }
+};
+
+const GOOD = ["טוֹב מְאֹד!","אֱמֶת!","יָפֶה מְאֹד!","טוֹב!"];
+const BAD  = ["לֹא. נַסֵּה עוֹד.","עוֹד פַּעַם!"];
+
+const svg = document.getElementById("scene");
+const actorLayer = document.getElementById("actorLayer");
+const promptEl = document.getElementById("prompt");
+const feedbackEl = document.getElementById("feedback");
+const tilesEl = document.getElementById("tilebar");
+const arrowWrap = document.getElementById("arrowWrap");
+const arrowEl = document.getElementById("arrow");
+const hiliteEl = document.getElementById("hilite");
+const dovesEl = document.getElementById("doves");
+const overlay = document.getElementById("overlay");
+const menuEl = document.getElementById("menu");
+const gameEl = document.getElementById("game");
+const menuBtn = document.getElementById("menuBtn");
+
+let scene = null, round = 0, score = 0, firstTry = true, locked = false;
+
+function doveIcon(){
+  return '<svg viewBox="0 0 30 24" fill="#fff" stroke="#8F8168" stroke-width="1.4">'+
+    '<ellipse cx="14" cy="13" rx="10" ry="6.5"/><circle cx="22" cy="8" r="3.6"/>'+
+    '<path d="M25 8 L29 9 L25 10 Z" fill="#E8B84B" stroke="none"/>'+
+    '<path d="M10 11 Q4 3 14 7 Z" fill="#EDE9DD"/><path d="M5 12 L0 16 L6 15 Z" fill="#EDE9DD"/></svg>';
+}
+function buildDoves(n){
+  dovesEl.innerHTML="";
+  for(let i=0;i<n;i++){
+    const s=document.createElement("span"); s.innerHTML=doveIcon();
+    dovesEl.appendChild(s.firstChild);
+  }
+}
+function setActor(kind,spotName,walk){
+  actorLayer.innerHTML="";
+  if(!kind) return;
+  const NS="http://www.w3.org/2000/svg";
+  const p=SCENES[scene].spots[spotName];
+  const g=document.createElementNS(NS,"g");
+  g.setAttribute("transform",`translate(${p.x} ${p.y})`);
+  const inner=document.createElementNS(NS,"g");
+  if(walk){
+    inner.setAttribute("class","walker");
+    inner.style.setProperty("--tx",walk.dx+"px");
+    inner.style.setProperty("--ty",(walk.dy||0)+"px");
+  }
+  if(p.y>200){ /* on the ground: soft shadow travels with the figure */
+    const sh=document.createElementNS(NS,"ellipse");
+    sh.setAttribute("cx",0); sh.setAttribute("cy",27);
+    sh.setAttribute("rx",21); sh.setAttribute("ry",4.5);
+    sh.setAttribute("fill","#000"); sh.setAttribute("opacity",".18");
+    inner.appendChild(sh);
+  }
+  const bob=document.createElementNS(NS,"g");
+  if(walk) bob.setAttribute("class","bob");
+  const u=document.createElementNS(NS,"use");
+  u.setAttribute("href","#"+kind);
+  if(walk && (kind==="goat"||kind==="cow")) u.setAttribute("transform","scale(-1 1)");
+  bob.appendChild(u);
+  inner.appendChild(bob);
+  g.appendChild(inner);
+  actorLayer.appendChild(g);
+  if(!walk){
+    actorLayer.classList.remove("hop");
+    void actorLayer.getBoundingClientRect();
+    actorLayer.classList.add("hop");
+  } else {
+    actorLayer.classList.remove("hop");
+  }
+}
+function clearZones(){ svg.querySelectorAll(".zone").forEach(z=>{z.classList.remove("live");z.removeAttribute("tabindex");}); }
+function say(el,list,cls){ el.textContent=list[Math.floor(Math.random()*list.length)]; el.className=cls; }
+
+function showScene(id){
+  scene=id; round=0; score=0;
+  document.getElementById("scene1").style.display = id==="1"?"":"none";
+  document.getElementById("scene2").style.display = id==="2"?"":"none";
+  svg.querySelectorAll("[data-zones]").forEach(g=>{
+    g.style.display = g.getAttribute("data-zones")===id ? "" : "none";
+  });
+  const S=SCENES[id];
+  svg.setAttribute("aria-label",S.ariaLabel);
+  arrowEl.setAttribute("transform",`translate(${S.arrowAt.x} ${S.arrowAt.y}) rotate(${S.arrowAt.rot||0})`);
+  hiliteEl.setAttribute("x",S.hiliteAt.x); hiliteEl.setAttribute("y",S.hiliteAt.y);
+  hiliteEl.setAttribute("width",S.hiliteAt.w); hiliteEl.setAttribute("height",S.hiliteAt.h);
+  buildDoves(S.rounds.length);
+  menuEl.style.display="none";
+  gameEl.style.display="block";
+  menuBtn.style.display="inline-block";
+  startRound();
+}
+function goMenu(){
+  overlay.classList.remove("open");
+  gameEl.style.display="none";
+  menuEl.style.display="grid";
+  menuBtn.style.display="none";
+  dovesEl.innerHTML="";
+}
+
+const CHAR_VIEW = {
+  dove:"-28 -18 56 32", goat:"-38 -32 80 62", cow:"-38 -32 82 64",
+  boy:"-21 -44 42 72", man:"-25 -53 52 84", women:"-31 -57 62 84",
+  angel:"-35 -45 70 68", warrior:"-31 -53 62 84"
+};
+
+function startRound(){
+  const r=SCENES[scene].rounds[round];
+  firstTry=true; locked=false;
+  feedbackEl.textContent=""; feedbackEl.className="";
+  tilesEl.innerHTML="";
+  arrowWrap.setAttribute("visibility", r.arrow?"visible":"hidden");
+  if(r.hilite){
+    const H = r.hiliteAt || SCENES[scene].hiliteAt;
+    hiliteEl.setAttribute("x",H.x); hiliteEl.setAttribute("y",H.y);
+    hiliteEl.setAttribute("width",H.w); hiliteEl.setAttribute("height",H.h);
+  }
+  hiliteEl.setAttribute("visibility", r.hilite?"visible":"hidden");
+  clearZones();
+  actorLayer.innerHTML="";
+
+  if(r.type==="place"){ /* drag the right character to the right zone */
+    promptEl.textContent=r.text;
+    svg.querySelectorAll("[data-zones='"+scene+"'] .zone").forEach(z=>z.classList.add("live"));
+    const bank=(r.bank||[r.actor]).slice();
+    for(let i=bank.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bank[i],bank[j]]=[bank[j],bank[i]];}
+    bank.forEach(k=>tilesEl.appendChild(makeCharTile(k, k===r.actor)));
+  } else { /* drag round: sentence frame with a drop slot + word tiles */
+    promptEl.innerHTML="";
+    if(r.q){
+      const q=document.createElement("div"); q.className="qline"; q.textContent=r.q;
+      promptEl.appendChild(q);
+    }
+    const line=document.createElement("div");
+    const pre=document.createElement("span"); pre.textContent=r.pre+" ";
+    const slot=document.createElement("span"); slot.id="slot"; slot.className="slot";
+    const post=document.createElement("span"); post.textContent=" "+r.post;
+    line.append(pre,slot,post);
+    promptEl.appendChild(line);
+    if(r.actor) setActor(r.actor,r.spot,r.arrow ? SCENES[scene].walk : null);
+    const order=r.tiles.map((_,i)=>i);
+    for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+    order.forEach(i=>tilesEl.appendChild(makeTile(r.tiles[i], r.tiles[i]===r.correct)));
+  }
+}
+
+/* ---------- drag & drop (pointer events: mouse + touch) ---------- */
+let dragTile=null, ghost=null;
+function startDrag(t, payload, ghostFill, e){
+  e.preventDefault();
+  dragTile=payload;
+  ghost=document.createElement("div");
+  ghost.id="dragGhost";
+  ghostFill(ghost);
+  document.body.appendChild(ghost);
+  positionGhost(e);
+  t.classList.add("dragging");
+  window.addEventListener("pointermove",positionGhost);
+  window.addEventListener("pointerup",dropTile,{once:true});
+  window.addEventListener("pointercancel",dropTile,{once:true});
+}
+function makeTile(word, ok){
+  const t=document.createElement("div");
+  t.className="tile"; t.textContent=word;
+  t.addEventListener("pointerdown",e=>{
+    if(locked || t.classList.contains("wrong") || t.classList.contains("placed")) return;
+    startDrag(t, {el:t, word:word, ok:ok, mode:"word"}, g=>{g.textContent=word;}, e);
+  });
+  return t;
+}
+function makeCharTile(kind, ok){
+  const t=document.createElement("div");
+  t.className="tile ctile";
+  t.innerHTML='<svg viewBox="'+CHAR_VIEW[kind]+'"><use href="#'+kind+'"/></svg>';
+  t.addEventListener("pointerdown",e=>{
+    if(locked || t.classList.contains("placed")) return;
+    startDrag(t, {el:t, kind:kind, ok:ok, mode:"char"},
+      g=>{g.classList.add("charGhost");
+          g.innerHTML='<svg viewBox="'+CHAR_VIEW[kind]+'"><use href="#'+kind+'"/></svg>';}, e);
+  });
+  return t;
+}
+function slotHit(x,y){
+  const slot=document.getElementById("slot");
+  if(!slot) return null;
+  const b=slot.getBoundingClientRect();
+  const pad=16;
+  return (x>=b.left-pad && x<=b.right+pad && y>=b.top-pad && y<=b.bottom+pad) ? slot : null;
+}
+function zoneAt(clientX,clientY){
+  const pt=svg.createSVGPoint(); pt.x=clientX; pt.y=clientY;
+  let p;
+  try{ p=pt.matrixTransform(svg.getScreenCTM().inverse()); }catch(err){ return null; }
+  let hit=null;
+  svg.querySelectorAll("[data-zones='"+scene+"'] .zone").forEach(z=>{
+    const x=+z.getAttribute("x"), y=+z.getAttribute("y"),
+          w=+z.getAttribute("width"), h=+z.getAttribute("height");
+    if(p.x>=x && p.x<=x+w && p.y>=y && p.y<=y+h) hit=z;
+  });
+  return hit;
+}
+function positionGhost(e){
+  if(!ghost) return;
+  ghost.style.left=e.clientX+"px";
+  ghost.style.top=e.clientY+"px";
+  if(dragTile && dragTile.mode==="char"){
+    const hit=zoneAt(e.clientX,e.clientY);
+    svg.querySelectorAll(".zone").forEach(z=>z.classList.toggle("over", z===hit));
+  } else {
+    const slot=document.getElementById("slot");
+    if(slot) slot.classList.toggle("over", !!slotHit(e.clientX,e.clientY));
+  }
+}
+function dropTile(e){
+  window.removeEventListener("pointermove",positionGhost);
+  const t=dragTile; dragTile=null;
+  if(ghost){ghost.remove();ghost=null;}
+  if(!t) return;
+  t.el.classList.remove("dragging");
+  svg.querySelectorAll(".zone").forEach(z=>z.classList.remove("over"));
+
+  if(t.mode==="char"){ /* character dropped into the scene */
+    const r=SCENES[scene].rounds[round];
+    const z=zoneAt(e.clientX,e.clientY);
+    if(!z) return;  /* dropped outside the scene: back to the bar */
+    if(t.ok && z.dataset.zone===r.zone){
+      locked=true; clearZones();
+      setActor(r.actor, r.at || r.zone);
+      t.el.classList.add("placed");
+      say(feedbackEl,GOOD,"good"); winPoint();
+      setTimeout(nextRound,1400);
+    } else {
+      say(feedbackEl,BAD,"bad"); firstTry=false;
+      t.el.classList.add("shake");
+      setTimeout(()=>t.el.classList.remove("shake"),450);
+    }
+    return;
+  }
+
+  const slot=document.getElementById("slot");
+  if(slot) slot.classList.remove("over");
+  if(!slotHit(e.clientX,e.clientY)) return;  /* dropped elsewhere: tile returns */
+  if(t.ok){
+    locked=true;
+    slot.textContent=t.word;
+    slot.classList.add("filled");
+    t.el.classList.add("placed");
+    say(feedbackEl,GOOD,"good"); winPoint();
+    setTimeout(nextRound,1400);
+  } else {
+    t.el.classList.add("wrong");
+    say(feedbackEl,BAD,"bad"); firstTry=false;
+  }
+}
+function nextRound(){
+  round++;
+  if(round>=SCENES[scene].rounds.length){ endGame(); return; }
+  startRound();
+}
+function winPoint(){
+  if(firstTry){ dovesEl.children[score].classList.add("won"); score++; }
+}
+function endGame(){
+  document.getElementById("endScore").textContent =
+    "יוֹנִים: "+score+" מִתּוֹךְ "+SCENES[scene].rounds.length;
+  overlay.classList.add("open");
+}
+
+document.querySelectorAll(".chapter").forEach(c=>{
+  c.addEventListener("click",()=>showScene(c.dataset.scene));
+});
+document.getElementById("again").addEventListener("click",()=>{
+  overlay.classList.remove("open"); showScene(scene);
+});
+document.getElementById("toMenu").addEventListener("click",goMenu);
+menuBtn.addEventListener("click",goMenu);
+const helpBtn=document.getElementById("helpBtn");
+helpBtn.addEventListener("click",()=>{
+  const h=document.getElementById("help");
+  h.classList.toggle("open");
+  helpBtn.setAttribute("aria-expanded",h.classList.contains("open"));
+});
+})();
+</script>
+</body>
+</html>
